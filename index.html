@@ -19,7 +19,7 @@ input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .pri{background:var(--acc);color:#fff}.sec{background:var(--band)}.ghost{background:none;border:1.5px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{color:var(--mut);font-size:13px}.stack td.en{flex:1;font-size:18px}.stack td:nth-child(3){flex-basis:100%}.stack td.sc{flex:1}.tools select{flex:1 1 40%}}
 </style>
 </head>
 <body>
@@ -49,12 +49,16 @@ section[hidden]{display:none}
 
 <style>
 .test{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding-block:16px 48px}
-@media(max-width:820px){.test{grid-template-columns:minmax(0,1fr)}.test .set{order:2}}
+.go{display:grid;gap:10px}.stage .sec{background:var(--bg)}
+.sum{display:none;background:var(--band);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}.sum b{color:var(--ink);font-size:18px;margin-right:2px}
+@media(max-width:820px){.test{grid-template-columns:minmax(0,1fr);padding-block:12px 32px}.test[data-mode=idle] .stage{display:none}.test:not([data-mode=idle]) .set{display:none}.sum{display:flex;gap:6px 16px;flex-wrap:wrap}.stage{min-height:calc(100vh - 150px);min-height:calc(100svh - 150px);padding:16px;border-radius:16px}.q{padding:14px 4px 16px}.big{font-size:56px}.go{position:sticky;bottom:0;background:var(--bg);margin-inline:-16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);gap:6px}}
+@media(hover:none){.hint{visibility:hidden}}
 .set{display:grid;gap:14px;align-content:start}
 .set label,.lab{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .seg{display:flex;gap:4px;background:var(--band);padding:4px;border-radius:12px;flex-wrap:wrap}
 .seg button{flex:1;background:none;padding:0 8px;font-size:14px;min-height:38px}
+#secs button{flex:1 0 22%;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--acc);box-shadow:0 1px 2px #0002}
 #poolInfo{font-size:14px;color:var(--mut);margin:0}
 .stage{background:var(--band);border-radius:20px;padding:24px;min-height:460px;display:flex;flex-direction:column}
@@ -83,13 +87,14 @@ section[hidden]{display:none}
 .empty{margin:auto;text-align:center;color:var(--mut);max-width:30em}
 .empty h2{color:var(--ink);font-size:24px;margin:0 0 8px}
 </style>
-<section id="test"><div class="wrap test">
+<section id="test"><div class="wrap test" data-mode="idle">
   <div class="set">
+    <div class="sum" id="sum"></div>
     <div class="lab">出題の向き
       <div class="seg" id="dir"><button data-v="ej">英語 → 日本語</button><button data-v="je">日本語 → 英語</button></div></div>
     <label>単語帳<select id="tag"></select></label>
     <div class="lab">範囲
-      <div class="seg" id="secs"><button data-f="1" data-t="100">Sec 1</button><button data-f="101" data-t="200">Sec 2</button><button data-f="201" data-t="300">Sec 3</button><button data-f="301" data-t="400">Sec 4</button><button data-f="" data-t="">全部</button></div></div>
+      <div class="seg" id="secs"><button data-f="1" data-t="100">Sec 1</button><button data-f="101" data-t="200">Sec 2</button><button data-f="201" data-t="300">Sec 3</button><button data-f="301" data-t="400">Sec 4</button><button data-f="1301" data-t="1400">熟語14</button><button data-f="1401" data-t="1500">熟語15</button><button data-f="" data-t="">全部</button></div></div>
     <div class="row2"><label>番号（から）<input id="from" type="number" inputmode="numeric" placeholder="1"></label><label>番号（まで）<input id="to" type="number" inputmode="numeric" placeholder="最後"></label></div>
     <div class="lab">対象
       <div class="seg" id="target"><button data-v="all">すべて</button><button data-v="weak">苦手</button><button data-v="new">未出題</button></div></div>
@@ -97,14 +102,15 @@ section[hidden]{display:none}
       <div class="seg" id="num"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">全部</button></div></div>
     <div class="lab">出題順
       <div class="seg" id="order"><button data-v="rand">ランダム</button><button data-v="seq">番号順</button></div></div>
-    <p id="poolInfo"></p>
-    <button class="pri" id="start">テスト開始</button>
+    <div class="go"><p id="poolInfo"></p>
+    <button class="pri" id="start">テスト開始</button></div>
   </div>
   <div class="stage" id="stage"><div class="empty"><h2>この画面ではアプリが動きません</h2>スマホでファイルをタップしたときの「プレビュー」では、テストを動かす仕組みが止められています。インターネット上に置いたページ（URL）をSafariやChromeで開いてください。</div></div>
 </div></section>
 
 <style>
 .tools{display:flex;gap:8px;flex-wrap:wrap;padding-block:16px}
+@media(max-width:600px){.tools input{flex-basis:100%}.tools select{flex:1 1 40%!important}}
 .tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 200px;width:auto}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:8px}
@@ -170,7 +176,7 @@ textarea{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:14p
       <div class="fa"><button class="pri" id="bsave" disabled>まとめて追加</button></div>
     </form>
   </div>
-  <datalist id="posl"><option value="名"><option value="動"><option value="形"><option value="副"><option value="前"><option value="接"></datalist>
+  <datalist id="posl"><option value="名"><option value="動"><option value="形"><option value="副"><option value="前"><option value="接"><option value="熟"></datalist>
   <datalist id="tagl"></datalist>
 </div></section>
 
@@ -178,8 +184,9 @@ textarea{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:14p
 
 <script>
 {
-/* ===== 収録単語（No.0001〜0334）：番号|英単語|品詞|意味|例文(英)|例文(日)|メモ ===== */
+/* ===== 収録データ（単語No.0001〜0334・熟語No.1301〜1500）：番号|英語|品詞|意味|例文(英)|例文(日)|メモ ===== */
 const SEED_TAG='英検2級';
+const SEED_TAG_IDIOM='英検2級 熟語';
 const SEED=`1|let|動|(let O doで)Oに〜させる、Oが〜するのを許す|||
 2|create|動|(を)つくり出す、(を)創造する|||
 3|cause|動|を引き起こす、の原因となる|||
@@ -513,7 +520,207 @@ const SEED=`1|let|動|(let O doで)Oに〜させる、Oが〜するのを許す|
 331|appreciate|動|を感謝する、を正しく評価する|||
 332|stick|動|くっつく、をくっつける|||
 333|adopt|動|を採用する、を養子にする|||
-334|source|名|源、原因|||`;
+334|source|名|源、原因|||
+1301|according to 〜|熟|〜によれば|||
+1302|in order to do|熟|〜するために|||
+1303|a number of 〜|熟|いくらかの〜、たくさんの〜|||
+1304|lead to 〜|熟|〜につながる、〜に(必然的に)発展する|||
+1305|work on 〜|熟|〜に取り組む|||
+1306|suffer from 〜|熟|〜に苦しむ、〜の病気になる|||
+1307|find out 〜|熟|(調べて)〜を知る、〜がわかる|||
+1308|ask (A) for B|熟|(Aに)Bを求める|||
+1309|be on A|熟|Aのおごりである|||
+1310|instead of 〜|熟|〜の代わりに、〜しないで|||
+1311|set up 〜|熟|〜を設置する、〜を設定する、〜を設立する|||
+1312|come up with 〜|熟|〜を思いつく|||
+1313|in particular|熟|特に|||
+1314|pick A up|熟|Aを(車で)迎えに行く[来る]|||
+1315|so A that B|熟|とてもAなのでB|||
+1316|too A to do|熟|あまりにAなので〜できない|||
+1317|〜 as well|熟|〜もまた|||
+1318|deal with 〜|熟|(問題)を処理する、(主題など)を扱う|||
+1319|make A from B|熟|B(原料・材料)からA(製品)を作る|||
+1320|on time|熟|時間通りに|||
+1321|provide A with B|熟|AにBを提供する|||
+1322|at least|熟|少なくとも|||
+1323|come out|熟|外に出る、発売される、(真実などが)明らかになる|||
+1324|encourage A to do|熟|Aに〜するよう促す[励ます]|||
+1325|hand in 〜|熟|〜を提出する|||
+1326|on the other hand|熟|他方では、それに反して|||
+1327|a variety of 〜|熟|さまざまな〜|||
+1328|be based on 〜|熟|〜に基づいている|||
+1329|fill out 〜|熟|(書類)に記入する|||
+1330|take part in 〜|熟|〜に参加する|||
+1331|up to 〜|熟|〜次第で、〜に(至る)まで|||
+1332|A rather than B|熟|BよりむしろA|||
+1333|be similar to 〜|熟|〜と似ている|||
+1334|bring back 〜|熟|〜を戻す、〜を持ち帰る|||
+1335|figure out 〜|熟|〜を理解する、〜をわかる|||
+1336|happen to do|熟|偶然[たまたま]〜する|||
+1337|much [still] more 〜|熟|(肯定文に付加して)まして〜はいっそうそうだ|||
+1338|no longer 〜|熟|もはや〜でない|||
+1339|prevent A from doing|熟|Aが〜するのを防ぐ|||
+1340|so far|熟|これまでは|||
+1341|A as well as B|熟|BだけでなくAもまた|||
+1342|as 〜 as possible|熟|できるだけ〜|||
+1343|by mistake|熟|誤って|||
+1344|depend on [upon] 〜|熟|〜次第である、〜による|||
+1345|get rid of 〜|熟|〜を取り除く、〜を処分する|||
+1346|help (A) (to) do|熟|(Aが)〜するのを手伝う、(Aが)〜するのに役立つ|||
+1347|make sure that ...|熟|…であることを確実にする、必ず…するようにする|||
+1348|so that A can B|熟|AがBできるように|||
+1349|A enough to do|熟|〜するほど十分Aな|||
+1350|along with 〜|熟|〜と一緒に|||
+1351|be aware of 〜|熟|〜に気づいている、〜を知っている|||
+1352|be concerned about 〜|熟|〜を心配している、〜を気遣っている|||
+1353|be related to 〜|熟|〜に関連している|||
+1354|carry out 〜|熟|〜を実行する practice]|||
+1355|get used to 〜|熟|〜に慣れる|||
+1356|have [take] a look at 〜|熟|〜を見る|||
+1357|in place|熟|あるべき場所に、適切で|||
+1358|live on 〜|熟|〜の額の収入で生活する、〜を収入源として生活する|||
+1359|manage to do|熟|何とかして〜する|||
+1360|play an important role in 〜|熟|〜で重要な役割を果たす|||
+1361|prefer A to B|熟|BよりAの方を好む|||
+1362|result in 〜|熟|〜に終わる|||
+1363|throw away 〜|熟|〜を捨てる|||
+1364|turn A into B|熟|AをBに変える|||
+1365|turn on 〜|熟|(スイッチなど)をつける、(ガス・水)を出す|||
+1366|a couple of 〜|熟|2、3の〜|||
+1367|as [so] long as ...|熟|…する限りは|||
+1368|be capable of doing|熟|〜する能力がある、〜することができる|||
+1369|be involved in 〜|熟|〜に参加している、〜に熱中している|||
+1370|break down (〜)|熟|故障する、〜を壊す|||
+1371|by the end of 〜|熟|〜の終わりまでに|||
+1372|cut down (on) 〜|熟|〜を減らす|||
+1373|end up doing|熟|最後には〜することになる、結局〜に終わる|||
+1374|find a way to do|熟|〜する方法を見つける|||
+1375|for a while|熟|しばらくの間|||
+1376|in the end|熟|最後に(は)、結局|||
+1377|look up 〜|熟|(単語など)を調べる|||
+1378|look up to 〜|熟|〜を尊敬する|||
+1379|not A but B|熟|AではなくB|||
+1380|refer to 〜|熟|〜に言及する、〜に関係する、〜を参照する|||
+1381|sell out (〜)|熟|〜を売り切る、売り切れる|||
+1382|stop by (〜)|熟|(〜に)ちょっと立ち寄る|||
+1383|take notes|熟|メモを取る|||
+1384|take place|熟|行われる、起こる|||
+1385|after all|熟|結局(は)|||
+1386|all the way|熟|ずっと、はるばる|||
+1387|apply for 〜|熟|〜を申し込む、〜に出願する|||
+1388|as if [though] ...|熟|まるで…のように|||
+1389|at a time|熟|一度に|||
+1390|be about to do|熟|(今にも)〜しようとしている|||
+1391|be made (out) of 〜|熟|〜でできている、〜で作られている|||
+1392|become accustomed to 〜|熟|〜に慣れる|||
+1393|before long|熟|まもなく、すぐに|||
+1394|bring in 〜|熟|〜を持ち込む、〜をもたらす|||
+1395|by accident [chance]|熟|偶然に|||
+1396|by the time ...|熟|…するときまでに(は)|||
+1397|check in|熟|(空港で)搭乗手続きをする、(ホテルで)宿泊の手続きをする|||
+1398|come across 〜|熟|〜を偶然見つける、〜に偶然出会う|||
+1399|consist of 〜|熟|〜で構成されている、〜から成る|||
+1400|due to 〜|熟|〜のために、〜が原因で|||
+1401|except for 〜|熟|〜を除いては|||
+1402|exchange A for B|熟|AをBと交換する|||
+1403|feel like doing|熟|〜したい気がする|||
+1404|for fear of 〜|熟|〜を恐れて|||
+1405|for long|熟|長い間|||
+1406|give A a hand|熟|Aを手助けする|||
+1407|give in to 〜|熟|〜に屈する|||
+1408|go into 〜|熟|〜を詳しく説明する|||
+1409|go with 〜|熟|〜と合う、〜と調和する|||
+1410|had better do|熟|〜する方がよい|||
+1411|if A were to do|熟|仮にAが〜するようなことがあれば|||
+1412|in addition to 〜|熟|〜に加えて|||
+1413|in charge of 〜|熟|〜を管理[担当]して|||
+1414|in other words|熟|言い換えれば、つまり|||
+1415|in response to 〜|熟|〜に応えて|||
+1416|in return (for 〜)|熟|(〜の)お返しに|||
+1417|in trouble|熟|困った状態で|||
+1418|in turn|熟|その結果|||
+1419|make a mistake|熟|間違いを犯す|||
+1420|on [in] behalf of 〜|熟|〜を代表して、〜のために one's behalf]|||
+1421|out of stock|熟|在庫切れの|||
+1422|pay [give] attention to 〜|熟|〜に注意を払う|||
+1423|persuade A to do|熟|Aを〜するように説得する|||
+1424|point out 〜|熟|〜を指摘する、〜を指し示す|||
+1425|rely on A for B|熟|Bを求めてAを頼る|||
+1426|run out of 〜|熟|〜を使い果たす|||
+1427|sign up for 〜|熟|(署名して)〜に申し込む、〜に登録する|||
+1428|stick to 〜|熟|〜をやり通す、〜にくっつく|||
+1429|take away 〜|熟|〜を持ち[運び]去る|||
+1430|take 〜 for granted|熟|〜を当然のことと考える|||
+1431|tend to do|熟|〜しがちである|||
+1432|turn in 〜|熟|〜を提出する|||
+1433|would rather do|熟|むしろ〜したい|||
+1434|a bunch of 〜|熟|たくさんの〜、1房[1束、一連]の〜|||
+1435|a wide range of 〜|熟|広範囲にわたる〜、さまざまな〜|||
+1436|ahead of 〜|熟|〜より早く、〜に先立って|||
+1437|allow A to do|熟|Aが〜するのを許す、(主語によって)Aが〜できる|||
+1438|〜, and so on|熟|(そして)〜など|||
+1439|as follows|熟|次[以下]の通り|||
+1440|at the moment|熟|(現在形で)今、現在、(過去形で)そのときに|||
+1441|be concerned with 〜|熟|〜に関心がある、〜と関わる|||
+1442|be responsible for 〜|熟|〜の責任がある|||
+1443|be said to be 〜|熟|〜だと言われている|||
+1444|be satisfied with 〜|熟|〜に満足している|||
+1445|behind one's back|熟|〜のいないところで、陰で|||
+1446|by far|熟|(最上級・比較級を強めて)断然、ずば抜けて|||
+1447|by way of 〜|熟|〜経由で、〜の手段として|||
+1448|catch up with 〜|熟|〜に追いつく|||
+1449|change one's mind|熟|気が変わる|||
+1450|come to do|熟|〜するようになる|||
+1451|compare A with B|熟|AをBと比べる|||
+1452|concentrate on 〜|熟|〜に集中する|||
+1453|count on [upon] 〜|熟|〜を当てにする、〜に頼る 〜]|||
+1454|die out|熟|死滅する、完全に消える|||
+1455|do away with 〜|熟|〜を廃止する、〜を取り除く|||
+1456|drop in|熟|立ち寄る、ひょっこり訪ねる|||
+1457|even if [though] ...|熟|たとえ…だとしても|||
+1458|ever since|熟|それ以来、その後|||
+1459|find one's way (to 〜)|熟|(〜に)たどり着く|||
+1460|for free|熟|無料で|||
+1461|for lack of 〜|熟|〜の不足のために|||
+1462|for sure|熟|確かに、間違いなく|||
+1463|from now on|熟|今後は|||
+1464|get along with 〜|熟|〜とうまくやっていく|||
+1465|get over 〜|熟|〜から立ち直る、〜を克服する|||
+1466|in advance|熟|前もって|||
+1467|in danger of 〜|熟|〜の危険にさらされて|||
+1468|in demand|熟|需要がある|||
+1469|in fashion|熟|流行して|||
+1470|in general|熟|一般に、たいてい|||
+1471|in reality|熟|実は、実際には|||
+1472|in spite of 〜|熟|〜にもかかわらず|||
+1473|in terms of 〜|熟|〜の観点から|||
+1474|in time (for 〜)|熟|(〜に)間に合うように、やがて|||
+1475|in vain|熟|無駄に、むなしく|||
+1476|(just) in case ...|熟|…するといけないから、…に備えて|||
+1477|keep one's word [promise]|熟|約束を守る|||
+1478|keep up with 〜|熟|〜に遅れないでついていく|||
+1479|leave 〜 behind|熟|〜を置き忘れる、〜を置いていく|||
+1480|let A down|熟|Aを失望させる|||
+1481|look through 〜|熟|(書類・メモなど)にざっと目を通す|||
+1482|make up for 〜|熟|〜の埋め合わせをする|||
+1483|meet one's needs|熟|〜のニーズ[必要性]を満たす|||
+1484|no matter what ...|熟|何を…しても|||
+1485|not only A but (also) B|熟|AだけでなくBも|||
+1486|on board|熟|(乗り物に)乗って|||
+1487|on [off] duty|熟|勤務中で[勤務時間外で]|||
+1488|on purpose|熟|わざと|||
+1489|on schedule|熟|予定通りに|||
+1490|on (the [an]) average|熟|概して、平均して|||
+1491|out of order|熟|故障して、調子が悪くて、乱れて|||
+1492|pay well|熟|給料が良い|||
+1493|plenty of 〜|熟|多くの〜、十分な〜|||
+1494|put together 〜|熟|(考え)をまとめ上げる、〜を組み立てる|||
+1495|run into [across] 〜|熟|〜に偶然出会う|||
+1496|speak out|熟|はっきりと意見を述べる、大声で話す|||
+1497|stand for 〜|熟|〜を我慢する、(頭文字・記号などが)〜の意味を表す|||
+1498|stare at 〜|熟|〜をじっと見る|||
+1499|turn out to be 〜|熟|〜だとわかる|||
+1500|work out|熟|運動する|||`;
 
 const KEY='eiken2.v1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -522,7 +729,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const short=s=>String(s||'').replace(/〈[^〉]*〉/g,'').replace(/\((?:⇔|≒)[^)]*\)/g,'').replace(/\[(?:≒|=)[^\]]*\]/g,'').replace(/、\s*$/,'').trim();
 
-const seedWords=SEED.trim().split('\n').map(l=>{const[no,en,pos,ja,exEn,exJa,note]=l.split('|');return{id:'e'+no.padStart(4,'0'),no:+no,en,pos,ja,exEn,exJa,note,tag:SEED_TAG,correct:0,wrong:0}});
+const seedWords=SEED.trim().split('\n').map(l=>{const[no,en,pos,ja,exEn,exJa,note]=l.split('|');return{id:'e'+no.padStart(4,'0'),no:+no,en,pos,ja,exEn,exJa,note,tag:+no>=1001?SEED_TAG_IDIOM:SEED_TAG,correct:0,wrong:0}});
 
 /* ---------- storage ---------- */
 let store=ls.get(KEY,null);
@@ -540,6 +747,8 @@ function save(){
 }
 
 let editing=null,quiz=null,mode='idle';
+const narrow=()=>matchMedia('(max-width:820px)').matches;
+function setMode(m){mode=m;$('.test').dataset.mode=m;if(narrow())scrollTo(0,0)}
 const opt=Object.assign({dir:'ej',target:'all',num:'10',order:'rand',tag:'*',from:'',to:''},ls.get(KEY+'.opt',{}));
 const setStatus=t=>$('#status').textContent=t;
 const isWeak=w=>w.last==='ng'||(w.wrong||0)>(w.correct||0);
@@ -603,6 +812,7 @@ function renderTagSelects(){
 /* ---------- quiz ---------- */
 function renderIdle(){
   const weak=words.filter(isWeak).length,done=words.filter(w=>w.correct||w.wrong).length;
+  $('#sum').innerHTML=`<span><b>${words.length}</b>語 登録</span><span><b>${done}</b>語 出題済み</span><span><b>${weak}</b>語 苦手</span>`;
   $('#stage').innerHTML=!words.length?'<div class="empty"><h2>単語がまだありません</h2>「単語を追加」タブから登録するとテストできます。</div>':
     `<div class="empty"><h2>準備ができたら「テスト開始」</h2>登録 ${words.length}語　／　出題済み ${done}語　／　苦手 ${weak}語<br><br>キーボードでも操作できます：1〜4で選択、Enterで次へ</div>`;
 }
@@ -611,7 +821,7 @@ function startQuiz(p){
   const n=+opt.num||p.length;
   const qs=(opt.order==='seq'?[...p].sort(sortNo):shuffle(p)).slice(0,n);
   if(!qs.length)return;
-  mode='quiz';quiz={qs,i:0,done:0,score:0,miss:[],answered:false,dir:opt.dir};
+  setMode('quiz');quiz={qs,i:0,done:0,score:0,miss:[],answered:false,dir:opt.dir};
   ask();
 }
 const label=(w,dir)=>dir==='ej'?short(w.ja):w.en;
@@ -620,7 +830,7 @@ function choicesFor(w,dir){
   const others=shuffle(words.filter(x=>x.id!==w.id&&x.en&&x.ja));
   const same=others.filter(x=>pos&&(x.pos||'').charAt(0)===pos),rest=others.filter(x=>!same.includes(x));
   const out=[];
-  for(const x of [...same,...rest]){if(out.length>=3)break;const l=label(x,dir);if(l&&!seen.has(l)&&x.en.toLowerCase()!==w.en.toLowerCase()){seen.add(l);out.push(l)}}
+  for(const x of [...same,...rest]){if(out.length>=3)break;const l=label(x,dir);if(l&&!seen.has(l)&&x.en.toLowerCase()!==w.en.toLowerCase()&&short(x.ja)!==short(w.ja)){seen.add(l);out.push(l)}}
   return{ans,list:shuffle([ans,...out])};
 }
 function ask(){
@@ -658,7 +868,7 @@ function next(){if(!quiz)return;quiz.i++;quiz.i<quiz.qs.length?ask():finish()}
 function finish(){
   if(!quiz)return;
   const total=quiz.done,miss=quiz.miss,score=quiz.score;
-  quiz=null;mode='result';
+  quiz=null;setMode('result');
   const pct=total?Math.round(score/total*100):0;
   $('#stage').innerHTML=`<div style="text-align:center;margin:auto 0;width:100%">
     <div style="color:var(--mut)">${total}問中 ${score}問正解</div><div class="big">${pct}%</div>
@@ -666,7 +876,7 @@ function finish(){
     </div><div class="acts">${miss.length?'<button class="pri" id="retry">間違えた単語だけもう一度</button>':''}<button class="sec" id="again">同じ条件でもう一度</button><button class="ghost" id="home">設定に戻る</button></div>`;
   if(miss.length)$('#retry').onclick=()=>startQuiz(miss.map(m=>words.find(w=>w.id===m.id)).filter(Boolean));
   $('#again').onclick=()=>startQuiz(pool());
-  $('#home').onclick=()=>{mode='idle';renderIdle()};
+  $('#home').onclick=()=>{setMode('idle');renderIdle()};
 }
 addEventListener('keydown',e=>{
   if(!quiz||$('#test').hidden||e.target.matches('input,textarea,select'))return;
